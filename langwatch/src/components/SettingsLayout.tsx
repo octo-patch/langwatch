@@ -3,6 +3,7 @@ import type { PropsWithChildren } from "react";
 import { DashboardLayout } from "~/components/DashboardLayout";
 import { MenuLink } from "~/components/MenuLink";
 import { useActivePlan } from "~/hooks/useActivePlan";
+import { OrganizationUserRole } from "@prisma/client";
 import { useOrganizationTeamProject } from "~/hooks/useOrganizationTeamProject";
 import { usePublicEnv } from "~/hooks/usePublicEnv";
 import { PageLayout } from "./ui/layouts/PageLayout";
@@ -11,9 +12,10 @@ export default function SettingsLayout({
   children,
   isSubscription,
 }: PropsWithChildren<{ isSubscription?: boolean }>) {
-  const { project } = useOrganizationTeamProject({
+  const { project, organizationRole } = useOrganizationTeamProject({
     redirectToOnboarding: false,
   });
+  const isOrgAdmin = organizationRole === OrganizationUserRole.ADMIN;
   const publicEnv = usePublicEnv();
   const isSaaS = publicEnv.data?.IS_SAAS ?? false;
   const { isEnterprise } = useActivePlan();
@@ -48,7 +50,7 @@ export default function SettingsLayout({
           {isEnterprise && (
             <MenuLink href="/settings/roles">Roles & Permissions</MenuLink>
           )}
-          {isEnterprise && (
+          {isEnterprise && isOrgAdmin && (
             <MenuLink href="/settings/audit-log">Audit Log</MenuLink>
           )}
 
